@@ -3,8 +3,6 @@ from magicgui import magicgui, widgets
 from skimage import data, io, filters, color, util
 import os
 from magicgui.widgets import PushButton, Container, FloatSlider, IntSlider, Label, FloatSpinBox, SpinBox 
-import os
-from magicgui.widgets import PushButton, Container, FloatSlider, IntSlider, Label, FloatSpinBox, SpinBox 
 import pathlib
 import traceback
 import pandas as pd
@@ -349,11 +347,11 @@ def process_and_save():
         if real_core_size_widget is not None and core_width_px_widget is not None:
             real_core_size_cm = real_core_size_widget.value
             core_width_in_px = core_width_px_widget.value
-            pixel_size_micron_per_px = (real_core_size_cm*1000) / core_width_in_px
-            mean_vertical_distance_scaled = (mean_vertical_distance_roi*pixel_size_micron_per_px)
-            median_vertical_distance_scaled = (median_vertical_distance_roi*pixel_size_micron_per_px)
-            max_vertical_distance_roi_scaled = (max_vertical_distance_roi*pixel_size_micron_per_px)
-            alignment_path_scaled = (path_y_difference * pixel_size_micron_per_px)
+            pixel_size_cm_per_px = real_core_size_cm / core_width_in_px
+            mean_vertical_distance_scaled = (mean_vertical_distance_roi*pixel_size_cm_per_px)
+            median_vertical_distance_scaled = (median_vertical_distance_roi*pixel_size_cm_per_px)
+            max_vertical_distance_roi_scaled = (max_vertical_distance_roi*pixel_size_cm_per_px)
+            alignment_path_scaled = (path_y_difference * pixel_size_cm_per_px)
 
         # Create pandas DataFrame
         # The per-row data should match the full height of the mask
@@ -362,20 +360,20 @@ def process_and_save():
             'Row_Sums': row_sums_full,
             'Row_Sum_Relative_Count': relative_counts_full,
             'Surface_Path_Difference_Pixels': path_y_difference if path_y_difference is not None else np.nan,
-            'Surface_Path_Difference_Microns': alignment_path_scaled if path_y_difference is not None else np.nan,
+            'Surface_Path_Difference_cm': alignment_path_scaled if path_y_difference is not None else np.nan,
             'Mean_Depth_Distance_Pixels': mean_vertical_distance_roi,
             'Median_Depth_Distance_Pixels': median_vertical_distance_roi,
             'Max_Depth_Distance_Pixels': max_vertical_distance_roi,
-            'Mean_Depth_Distance_Microns': mean_vertical_distance_scaled,
-            'Median_Depth_Distance_Microns': median_vertical_distance_scaled,
-            'Max_Depth_Distance_Microns': max_vertical_distance_roi_scaled,
-            'Microns_per_Pixel': pixel_size_micron_per_px
+            'Mean_Depth_Distance_cm': mean_vertical_distance_scaled,
+            'Median_Depth_Distance_cm': median_vertical_distance_scaled,
+            'Max_Depth_Distance_cm': max_vertical_distance_roi_scaled,
+            'centimeter_per_Pixel': pixel_size_cm_per_px
         }
-        df_columns = ['Row', 'Row_Sums', 'Row_Sum_Relative_Count', 'Microns_per_Pixel', 'Surface_Path_Difference_Pixels',
-                      'Surface_Path_Difference_Microns', 'Mean_Depth_Distance_Pixels', 'Median_Depth_Distance_Pixels', 'Max_Depth_Distance_Pixels', 'Mean_Depth_Distance_Microns', 'Median_Depth_Distance_Microns', 'Max_Depth_Distance_Microns']
+        df_columns = ['Row', 'Row_Sums', 'Row_Sum_Relative_Count', 'centimeter_per_Pixel', 'Surface_Path_Difference_Pixels',
+                      'Surface_Path_Difference_cm', 'Mean_Depth_Distance_Pixels', 'Median_Depth_Distance_Pixels', 'Max_Depth_Distance_Pixels', 'Mean_Depth_Distance_cm', 'Median_Depth_Distance_cm', 'Max_Depth_Distance_cm']
         df = pd.DataFrame(df_data, columns=df_columns)
 
-        df.to_csv(output_profile_path, index=False, float_format='%.4f')
+        df.to_csv(output_profile_path, index=False, float_format='%.6g')
         status_label.value = f"Mask & profile (with vertical distances) saved for {last_loaded_stem}."
     except Exception as e: status_label.value = f"ERROR saving profile CSV: {e}"; traceback.print_exc()
 
@@ -392,9 +390,9 @@ def process_and_save():
             f.write(f"  Path Max Y: {path_max_y:.2f} px\n" if path_max_y is not None else "  Path Max Y: Not available\n")
             f.write("-" * 30 + "\n")
             f.write("Scaling Factors:\n")
-            f.write(f"  Real Core Size Input: {real_core_size_cm:.3f} cm\n")
-            f.write(f"  Core Width Input:  {core_width_in_px:.1f} px\n")
-            f.write(f"  Pixel Size Calculated: {pixel_size_micron_per_px:.6f} micron/px\n")
+            f.write(f"  Real Core Size Input: {real_core_size_cm:.3g} cm\n")
+            f.write(f"  Core Width Input:  {core_width_in_px:.1g} px\n")
+            f.write(f"  Pixel Size Calculated: {pixel_size_cm_per_px:.6g} cm/px\n")
             f.write("-" * 30 + "\n")
             f.write(f"ROI Vertical Distances (Processed Region: {roi_depth_info_str}):\n")
 
